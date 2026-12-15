@@ -1,0 +1,13 @@
+=== COMPILACION EN SERIE: Teorema440CierreC1Familia3761.lean ===
+EXIT_CODE_PURO=0
+'MILO.Codigo05.Bloque2.c1_3761_4' depends on axioms: [propext, Quot.sound]
+=== COMPILACION EN SERIE: Teorema440CierreC1Familia3761Verificado.lean ===
+EXIT_CODE_VERIFICADO=0
+'MILO.Codigo05.Bloque2.c1_3761_4' depends on axioms: [propext, Quot.sound]
+'MILO.Logro29.Teorema440.normalizacion_fases_3761_mod191_440' depends on axioms: [propext, Quot.sound]
+'MILO.Logro29.Teorema440.colapso_rotacion_clase4_440' depends on axioms: [propext, Quot.sound]
+'MILO.Logro29.Teorema440.periodicidad_infinita_clase4_440' depends on axioms: [propext, Quot.sound]
+'MILO.Logro29.Teorema440.cierre_fuerte_96_patrones_440' depends on axioms: [propext, Quot.sound]
+'MILO.Logro29.Teorema440.necesidad_hipotesis_440' depends on axioms: [propext, Quot.sound]
+'MILO.Logro29.Teorema440.teorema_maestro_440_cierre_c1_3761_clase4' depends on axioms: [propext, Quot.sound]
+LEAN_ACTIVOS: 0

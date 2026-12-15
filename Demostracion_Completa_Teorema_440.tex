@@ -1,0 +1,172 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\emergencystretch}{4em}
+\sloppy
+
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\title{\textbf{Demostraci\'on Completa del Teorema \#440 de MILO (\texttt{c1\_3761\_4})}\\[4pt]
+\large Cierre en $(\mathbb{Z}/191\mathbb{Z})[i]$ de la clase $a \equiv 4 \pmod 8$ para $L = 5^a \cdot 17 \cdot 3761$ en r\'egimen $c = 1$, colapso por $-i$ y extensi\'on infinita $a = 8q + 4$}
+
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+
+\date{14 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento presenta la demostraci\'on paso a paso, autocontenida y verificada en aritm\'etica exacta (SymPy y Lean~4.36.0 + Mathlib) del \textbf{Teorema \#440} del \'Indice Maestro de MILO (\texttt{MILO.Codigo05.Bloque2.c1\_3761\_4}), ubicado en el programa de investigaci\'on sobre el cuadrado m\'agico $3 \times 3$ de cuadrados estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas, primitividad) dentro de la rama de centros triprimos $N_3$ ($\omega(E) = 3$).
+
+\medskip
+\noindent\textbf{Enunciado completo.}
+Sea $L = 5^a \cdot 17 \cdot 3761$ con $a \in \mathbb{N}$ en el r\'egimen $c = 1$ (\texttt{SING = ((0,), (1,), (2,))}), y sean $h_0 = (15, 106)$, $h_1 = (179, 95)$ y $h_2 = (71, 58)$ las fases normalizadas de $5$, $17$ y $3761$ en $(\mathbb{Z}/191\mathbb{Z})[i]$. Entonces:
+\begin{enumerate}
+\item (\textbf{Teorema \#440}, \texttt{c1\_3761\_4}) Para toda subclase $k \in \{0,1,\dots,7\}$, ninguno de los $48$ patrones admisibles en $a = 4$ satisface simult\'aneamente $y - x \in d_-$ y $y + x \in d_+$ m\'odulo $191$: $\texttt{compat3761}(4, k) = \texttt{false}$.
+\item (\textbf{Motores estructurales}) Se demuestran: (i) la normalizaci\'on exacta y los \'ordenes de $h_0, h_1, h_2$ con $h_0^4 = -i$ y $h_0^8 = -1$; (ii) el colapso geom\'etrico de $s_1(4), s_2(4), \texttt{cop}(4)$ y la simetr\'ia $s_0(4, k) = s_0(4, 8-k)$; (iii) la extensi\'on algebraica a la progresi\'on infinita $a = 8q + 4$ para todo $q, k \in \mathbb{N}$; (iv) el cierre reforzado sobre las $96$ permutaciones totales; y (v) dos contraejemplos de necesidad en $s = 7$ y en $s = 191$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El resultado cierra incondicionalmente la clase infinita $a = 8q + 4$ ($q \in \mathbb{N}$) de la familia $L = 5^a \cdot 17 \cdot 3761$ en r\'egimen $c = 1$. Quedan fuera de su alcance individual las dem\'as clases $a \not\equiv 4 \pmod 8$ (cerradas por los bloques hermanos \texttt{c1\_3761\_0..7}), los reg\'imenes $c \ge 2$, el cierre global de $N_3$ y el problema $9/9$ general con $\omega(E) \ge 4$.
+
+\section*{Paso 1. Descomposici\'on gaussiana y normalizaci\'on exacta en $(\mathbb{Z}/191\mathbb{Z})[i]$}
+
+Los tres factores primos de $L$ son congruentes con $1 \pmod 4$, con descomposiciones \'unicas en sumas de dos cuadrados:
+\[
+5 = 1^2 + 2^2,\qquad 17 = 1^2 + 4^2,\qquad 3761 = 25^2 + 56^2,
+\]
+y clases m\'odulo $8$:
+\[
+5 \equiv 5 \pmod 8,\qquad 17 \equiv 1 \pmod 8,\qquad 3761 \equiv 1 \pmod 8.
+\]
+Como $s = 191$ es primo con $191 \equiv 3 \pmod 4$, el polinomio $X^2 + 1$ es irreducible sobre $\mathbb{F}_{191}$ y $(\mathbb{Z}/191\mathbb{Z})[i] \cong \mathbb{F}_{191^2}$. La fase normalizada de un primo $p = u^2 + v^2$ se define por $h_p = (u + vi)^4 / p^2 \in (\mathbb{Z}/191\mathbb{Z})[i]$. Calculamos las cuartas potencias exactas m\'odulo $191$:
+\begin{align*}
+(1 + 2i)^4 &= -7 - 24i \equiv (184, 167) \pmod{191}, & 5^2 &= 25,\\
+25 \cdot (15, 106) &= (375, 2650) \equiv (184, 167) \pmod{191}, & &\Rightarrow h_0 = (15, 106).\\[4pt]
+(1 + 4i)^4 &= 161 - 240i \equiv (161, 142) \pmod{191}, & 17^2 &= 289 \equiv 98 \pmod{191},\\
+98 \cdot (179, 95) &= (17542, 9310) \equiv (161, 142) \pmod{191}, & &\Rightarrow h_1 = (179, 95).\\[4pt]
+(25 + 56i)^4 &\equiv (179, 68) \pmod{191}, & 3761^2 &\equiv 132^2 \equiv 43 \pmod{191},\\
+43 \cdot (71, 58) &= (3053, 2494) \equiv (179, 68) \pmod{191}, & &\Rightarrow h_2 = (71, 58).
+\end{align*}
+Verificamos que cada fase pertenece al subgrupo unitario de norma $1$:
+\begin{align*}
+N(h_0) &= 15^2 + 106^2 = 225 + 11236 = 11461 = 60 \cdot 191 + 1 \equiv 1 \pmod{191},\\
+N(h_1) &= 179^2 + 95^2 = 32041 + 9025 = 41066 = 215 \cdot 191 + 1 \equiv 1 \pmod{191},\\
+N(h_2) &= 71^2 + 58^2 = 5041 + 3364 = 8405 = 44 \cdot 191 + 1 \equiv 1 \pmod{191}.
+\end{align*}
+Para $h_0 = (15, 106)$, calculamos las potencias sucesivas mediante el cuadrado repetido en $(\mathbb{Z}/191\mathbb{Z})[i]$:
+\begin{align*}
+h_0^2 &= (15^2 - 106^2,\; 2 \cdot 15 \cdot 106) = (-11011, 3180) \equiv (67, 124) \pmod{191},\\
+h_0^4 &= (67^2 - 124^2,\; 2 \cdot 67 \cdot 124) = (-10887, 16616) \equiv (0, 190) = -i \pmod{191},\\
+h_0^8 &= (-i)^2 = (-1, 0) \equiv (190, 0) \pmod{191},\\
+h_0^{16} &= (-1)^2 = (1, 0) \pmod{191}.
+\end{align*}
+Como $h_0^8 \neq (1, 0)$ y $h_0^{16} = (1, 0)$, el orden multiplicativo exacto de $h_0$ es $16$.
+
+\section*{Paso 2. Colapso geom\'etrico en $a = 4$ por la rotaci\'on pura $h_0^4 = -i$}
+
+Dado $z = (x, y) \in (\mathbb{Z}/191\mathbb{Z})[i]$, el producto por $h_0^4 = (0, -1)$ cumple
+\[
+h_0^4 \cdot (x, y) = (0 \cdot x - (-1)\cdot y,\; 0 \cdot y + (-1)\cdot x) = (y, -x),
+\]
+luego $\operatorname{Im}(h_0^4 \cdot z) = -\operatorname{Re}(z)$. Como $\operatorname{Re}(\bar{z}) = \operatorname{Re}(z)$, las proyecciones $s_1(4)$ y $s_2(4)$ colapsan a conjuntos de cardinal $2$:
+\begin{itemize}
+\item $s_1(4) = \{\operatorname{Im}(z_0 \cdot 1 \cdot z_2) : z_0 \in \{h_0^4, \overline{h_0^4}\},\; z_2 \in \{h_2, \overline{h_2}\}\} = \{\pm \operatorname{Re}(h_2)\} = \{\pm 71\} = \{71, 120\}$.
+\item $s_2(4) = \{\operatorname{Im}(z_0 \cdot z_1 \cdot 1) : z_0 \in \{h_0^4, \overline{h_0^4}\},\; z_1 \in \{h_1, \overline{h_1}\}\} = \{\pm \operatorname{Re}(h_1)\} = \{\pm 179\} = \{12, 179\}$.
+\end{itemize}
+An\'alogamente, los cuatro pares de \texttt{cop} en $a = 4$ se calculan desde las partes reales de $h_1 h_2$ y $h_1 \overline{h_2}$:
+\begin{align*}
+\operatorname{Re}(h_1 h_2) &= 179 \cdot 71 - 95 \cdot 58 = 12709 - 5510 = 7199 \equiv 132 \pmod{191},\\
+\operatorname{Re}(h_1 \overline{h_2}) &= 179 \cdot 71 + 95 \cdot 58 = 12709 + 5510 = 18219 \equiv 74 \pmod{191}.
+\end{align*}
+Como $\operatorname{Re}(\overline{h_1}\overline{h_2}) = \operatorname{Re}(h_1 h_2)$ y $\operatorname{Re}(\overline{h_1} h_2) = \operatorname{Re}(h_1 \overline{h_2})$, los cuatro pares colapsan a dos pares distintos:
+\[
+v_c^{(1)} = v_c^{(4)} = \{59, 132\},\qquad v_c^{(2)} = v_c^{(3)} = \{74, 117\}.
+\]
+
+\section*{Paso 3. Simetr\'ia de reflexi\'on $k \leftrightarrow 8 - k$ y tabla completa de $s_0(4, k)$}
+
+Para cada subclase $k \in \{0,1,\dots,7\}$, el exponente efectivo de $h_0$ en $s_0$ es $a_k = (4 + 8 - k) \bmod 8$. Como $N(h_0) = 1$, se tiene $h_0^{-1} = \overline{h_0}$, y por $h_0^8 = -1$ resulta
+\[
+h_0^{8 - r} = h_0^8 \cdot h_0^{-r} = -\overline{h_0^r} \qquad (1 \le r \le 7).
+\]
+Dado que \texttt{imag3} toma todos los signos de conjugaci\'on en $z_0, z_1, z_2$ y que $\operatorname{Im}(-w) = -\operatorname{Im}(w)$ (siendo el conjunto sim\'etrico respecto al cambio de signo), se sigue $s_0(4, k) = s_0(4, 8 - k)$ para $k \in \{1, 2, 3\}$. La tabla completa de las ocho subclases en $\mathbb{Z}/191\mathbb{Z}$ es:
+
+\begin{center}
+\small
+\begin{tabular}{|c|c|l|c|}
+\hline
+$k$ & $a_k$ & Conjunto exacto $s_0(4, k) \subset \mathbb{Z}/191\mathbb{Z}$ & Sobrevivientes \\
+\hline
+$0$ & $4$ & $\{59, 74, 117, 132\}$ & $0$ \\
+$1$ & $3$ & $\{48, 63, 71, 77, 114, 120, 128, 143\}$ & $0$ \\
+$2$ & $2$ & $\{29, 39, 45, 77, 114, 146, 152, 162\}$ & $0$ \\
+$3$ & $1$ & $\{39, 58, 59, 84, 107, 132, 133, 152\}$ & $0$ \\
+$4$ & $0$ & $\{8, 63, 128, 183\}$ & $0$ \\
+$5$ & $7$ & $\{39, 58, 59, 84, 107, 132, 133, 152\}$ ($= s_0(4, 3)$) & $0$ \\
+$6$ & $6$ & $\{29, 39, 45, 77, 114, 146, 152, 162\}$ ($= s_0(4, 2)$) & $0$ \\
+$7$ & $5$ & $\{48, 63, 71, 77, 114, 120, 128, 143\}$ ($= s_0(4, 1)$) & $0$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{Paso 4. Cierre de los $48$ patrones admisibles y refuerzo a los $96$ totales}
+
+La congruencia $5 \equiv 5 \pmod 8$ proh\'ibe ubicar $S_0$ en $\{d_-, d_+\}$, mientras $17 \equiv 3761 \equiv 1 \pmod 8$ permiten las posiciones restantes. Esto produce $4 \times 12 = 48$ patrones de la forma $(m, n, d_-, d_+)$ con $s_0 \in \{m, n\}$, donde se exige simult\'aneamente la existencia de $x \in m$ y $y \in n$ tales que $(y - x) \bmod 191 \in d_-$ y $(y + x) \bmod 191 \in d_+$.
+
+Por evaluaci\'on exacta en $\mathbb{Z}/191\mathbb{Z}$ (verificada independientemente en SymPy y certificada por reducci\'on constructiva en Lean~4), ninguno de los $48$ patrones admite soluci\'on para ninguno de los cinco conjuntos distintos $s_0(4, 0),\dots,s_0(4, 4)$, lo que prueba $\texttt{compat3761}(4, k) = \texttt{false}$ para todo $k \in \mathrm{Fin}\,8$ (\textbf{Teorema \#440}).
+
+Adem\'as, al evaluar los $4 \times 24 = 96$ patrones totales (\texttt{compat3761All96}, permitiendo tambi\'en $s_0 \in \{d_-, d_+\}$), el n\'umero de soluciones sigue siendo exactamente $0$ para todo $k \in \mathrm{Fin}\,8$.
+
+\section*{Paso 5. Extensi\'on algebraica a la progresi\'on infinita $a = 8q + 4$}
+
+Sea $\texttt{gpow}(z, n)$ la potencia gaussiana recursiva exacta para todo $n \in \mathbb{N}$. Por inducci\'on sobre $q \in \mathbb{N}$ y usando asociatividad de la multiplicaci\'on en $(\mathbb{Z}/191\mathbb{Z})[i]$ junto con $h_0^8 = (-1, 0)$:
+\[
+h_0^{8q} = \begin{cases} (1, 0) & \text{si } q \text{ es par,}\\ (-1, 0) & \text{si } q \text{ es impar.} \end{cases}
+\]
+Multiplicando por $h_0^4$ se obtiene:
+\[
+h_0^{8q + 4} = h_0^{8q} \cdot h_0^4 = \begin{cases} h_0^4 & \text{si } q \text{ es par,}\\ -h_0^4 = h_0^{12} & \text{si } q \text{ es impar.} \end{cases}
+\]
+Como $(8q + 4) \bmod 8 = 4 = 12 \bmod 8$, para cualquier $q \in \mathbb{N}$ y cualquier $k \in \mathbb{N}$ la evaluaci\'on $\texttt{compat3761Exact}(8q + 4, k)$ coincide exactamente con $\texttt{compat3761Exact}(4, k \bmod 8)$ si $q$ es par, o con $\texttt{compat3761Exact}(12, k \bmod 8)$ si $q$ es impar. Ambos casos finitos ($k \bmod 8 \in \mathrm{Fin}\,8$) son \texttt{false}, quedando demostrado
+\[
+\forall q, k \in \mathbb{N},\qquad \texttt{compat3761Exact}(8q + 4, k) = \texttt{false}.
+\]
+
+\section*{Paso 6. Pruebas de necesidad y contraejemplos exactos}
+
+\begin{enumerate}
+\item \textbf{Insuficiencia del m\'odulo $s = 7$ para $3761$:} En $(\mathbb{Z}/7\mathbb{Z})[i]$, las fases normalizadas son $h_0^{(7)} = (0, 1)$, $h_1^{(7)} = (0, 6)$ y $h_2^{(7)} = (1, 0)$. Para $a = 4, k = 0$ resultan $s_0^{(7)} = \{1, 6\}$, $s_1^{(7)} = \{0\}$, $s_2^{(7)} = \{1, 6\}$ y $v_c^{(7)} = \{1, 6\}$. Debido a que $3761 \equiv 1 \pmod 8$ permite colocar $s_2^{(7)}$ en $d_+$, la asignaci\'on $(m, n, d_-, d_+) = (s_0^{(7)}, s_1^{(7)}, v_c^{(7)}, s_2^{(7)})$ admite el testigo exacto
+\[
+x = 1 \in s_0^{(7)},\quad y = 0 \in s_1^{(7)},\quad y - x \equiv 6 \in v_c^{(7)},\quad y + x \equiv 1 \in s_2^{(7)} \pmod 7.
+\]
+\item \textbf{Necesidad del acoplamiento simult\'aneo en $s = 191$:} En $a = 4, k = 0$, tomando $x = 59 \in s_0(4, 0)$ y $y = 71 \in s_1(4)$, la diferencia satisface $y - x = 12 \in s_2(4)$, pero la suma acoplada vale $y + x = 130 \notin \{59, 132\} = v_c^{(1)}$, fallando por apenas $2$ unidades m\'odulo $191$. Esto prueba que el filtro de diferencia aislada es insuficiente y requiere la condici\'on simult\'anea $(y - x \in d_-) \wedge (y + x \in d_+)$.
+\end{enumerate}
+
+\section*{Paso 7. Correspondencia formal en Lean~4.36.0 y alcance honesto}
+
+Todo lo demostrado en los Pasos~1--6 ha sido verificado formalmente en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{lean -j 1}) en Lean~4.36.0 + Mathlib mediante dos m\'odulos autocontenidos:
+\begin{itemize}
+\item \texttt{Teorema440CierreC1Familia3761.lean}: extracto puro del Teorema \#440 (\texttt{c1\_3761\_4}), con \texttt{EXIT\_CODE\_PURO = 0} y axiomas \texttt{[propext, Quot.sound]}.
+\item \texttt{Teorema440CierreC1Familia3761Verificado.lean}: certifica los seis teoremas \texttt{normalizacion\_fases\_3761\_mod191\_440}, \texttt{colapso\_rotacion\_clase4\_440}, \texttt{periodicidad\_infinita\_clase4\_440}, \texttt{cierre\_fuerte\_96\_patrones\_440}, \texttt{necesidad\_hipotesis\_440} y \texttt{teorema\_maestro\_440\_cierre\_c1\_3761\_clase4}, con \texttt{EXIT\_CODE\_VERIFICADO = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}, \texttt{LEAN\_ACTIVOS = 0} y axiomas exclusivamente \texttt{[propext, Quot.sound]}.
+\end{itemize}
+Se reitera que este cierre cubre incondicionalmente la progresi\'on infinita $a = 8q + 4$ ($q \in \mathbb{N}$) de $L = 5^a \cdot 17 \cdot 3761$ en r\'egimen $c = 1$, sin resolver por s\'i solo $c \ge 2$, el cierre global de $N_3$ ni $9/9$ con $\omega(E) \ge 4$.
+
+\end{document}

@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\emergencystretch}{4em}
+\sloppy
+
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}{Proposici\'on}
+\newtheorem{lemma}{Lema}
+\newtheorem{remark}{Observaci\'on}
+
+\title{\textbf{Cierre incondicional en $(\mathbb{Z}/191\mathbb{Z})[i]$ de la clase $a \equiv 4 \pmod 8$ para la familia triprima $L = 5^a \cdot 17 \cdot 3761$ en r\'egimen $c = 1$}\\[4pt]
+\large Teorema \#440 del \'Indice Maestro de MILO (\texttt{c1\_3761\_4})}
+
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+
+\date{14 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco del problema del cuadrado m\'agico $3 \times 3$ de cuadrados estrictamente positivos ($9/9$, $+z^2 > 0$, ocho sumas m\'agicas y primitividad), se demuestra y certifica formalmente en Lean~4.36.0 + Mathlib el Teorema~\#440 de MILO (\texttt{c1\_3761\_4}): para la familia triprima $L = 5^a \cdot 17 \cdot 3761$ en r\'egimen $c = 1$, la clase de exponente $a \equiv 4 \pmod 8$ admite cero subclases $k \in \{0,\dots,7\} \pmod 8$ compatibles con los $48$ patrones admisibles en el anillo gaussiano finito $(\mathbb{Z}/191\mathbb{Z})[i]$. M\'as all\'a del chequeo finito, se derivan cinco motores estructurales: la normalizaci\'on exacta de las fases unitarias $h_0, h_1, h_2$ con $h_0^4 = -i$ y $h_0^8 = -1$; el colapso geom\'etrico de proyecciones y la simetr\'ia de reflexi\'on $k \leftrightarrow 8-k$; la extensi\'on algebraica incondicional a toda la progresi\'on infinita $a = 8q + 4$ ($q \in \mathbb{N}$); el refuerzo a las $96$ permutaciones totales; y dos contraejemplos exactos que prueban la necesidad del m\'odulo inerte $s = 191$ frente a $s = 7$ y del acoplamiento simult\'aneo $(y - x, y + x)$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados $3 \times 3$, enteros gaussianos, filtro en $(\mathbb{Z}/191\mathbb{Z})[i]$, centros triprimos $N_3$, verificaci\'on formal en Lean~4.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema cl\'asico del cuadrado m\'agico $3 \times 3$ de cuadrados estrictamente positivos ($9/9$) pregunta si existen nueve enteros positivos distintos $z_1,\dots,z_9 \in \mathbb{Z}_{>0}$ tales que los cuadrados $+z_j^2 > 0$, dispuestos en una matriz $3 \times 3$, compartan la misma suma m\'agica $3E$ en las tres filas, tres columnas y dos diagonales principales (ocho sumas m\'agicas), en forma primitiva ($\gcd(z_1,\dots,z_9) = 1$). El problema se inserta en la tradici\'on diof\'antica de Bremner~\cite{bremner}, Cain~\cite{cain}, Rome--Yamagishi~\cite{romeyamagishi} y Auel--Singer~\cite{auelsinger}.
+
+En el programa \textbf{MILO}, las ramas de centros con uno o dos factores primos $p \equiv 1 \pmod 4$ ($N_1$ y $N_2$) se encuentran completamente cerradas. La investigaci\'on activa aborda los centros triprimos $N_3$ ($\omega(E) = 3$), donde la representaci\'on gaussiana del centro $E = L^2$ induce cuatro proyecciones imaginarias acopladas $(m, n, d_-, d_+)$ que deben satisfacer simult\'aneamente $y - x \in d_-$ y $y + x \in d_+$ m\'odulo todo primo inerte $s \equiv 3 \pmod 4$. En particular, el \emph{C\'odigo~\#5, Bloque~2} estudia el r\'egimen $c = 1$ (\texttt{SING = ((0,), (1,), (2,))}) para familias triprimas de la forma $L = 5^a \cdot 17 \cdot r$. Mientras $r \in \{7853, 10133\}$ cierran ya m\'odulo $s = 7$, el primo $r = 3761$ obliga a pasar al m\'odulo inerte $s = 191$.
+
+\begin{theorem}[Teorema \#440 de MILO, \texttt{c1\_3761\_4}, y extensi\'on infinita]\label{thm:440}
+Sean $h_0 = (15, 106)$, $h_1 = (179, 95)$ y $h_2 = (71, 58)$ las fases gaussianas normalizadas de $5, 17, 3761$ en $(\mathbb{Z}/191\mathbb{Z})[i]$. Entonces:
+\begin{enumerate}
+\item En la clase $a = 4$, para toda subclase $k \in \{0,1,2,3,4,5,6,7\}$, el filtro gaussiano de $48$ patrones admisibles devuelve $\texttt{compat3761}(4, k) = \texttt{false}$.
+\item Como $h_0^8 = (-1, 0)$, la propiedad se extiende algebraicamente a \textbf{todo} exponente $a = 8q + 4$ ($q \in \mathbb{N}$) y \textbf{todo} $k \in \mathbb{N}$: $\texttt{compat3761Exact}(8q + 4, k) = \texttt{false}$.
+\item En $a = 4$, el cierre persiste incluso si se ampl\'ia a las $96$ permutaciones totales sin restringir la posici\'on de $S_0$: $\texttt{compat3761All96}(k) = \texttt{false}$ para todo $k \in \mathrm{Fin}\,8$.
+\end{enumerate}
+\end{theorem}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\ref{thm:440} cierra incondicionalmente la progresi\'on aritm\'etica infinita $a = 8q + 4$ ($q \in \mathbb{N}$) de la familia triprima $L = 5^a \cdot 17 \cdot 3761$ en el r\'egimen $c = 1$, constituyendo una de las ocho piezas de congruencia m\'odulo $8$ que conforman el cierre completo de $c = 1$ para esta familia en \texttt{Codigo05\_Bloque2}. Este resultado \textbf{no} cierra por s\'i solo los reg\'imenes $c \ge 2$ de dicha familia, ni el cierre global de $N_3$, ni el problema general $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Normalizaci\'on gaussiana en $(\mathbb{Z}/191\mathbb{Z})[i]$ y colapso por $-i$}
+
+Los tres primos de la familia satisfacen $5 = 1^2 + 2^2 \equiv 5 \pmod 8$, $17 = 1^2 + 4^2 \equiv 1 \pmod 8$ y $3761 = 25^2 + 56^2 \equiv 1 \pmod 8$. Dado que $s = 191 \equiv 3 \pmod 4$ es inerte en $\mathbb{Z}[i]$, el cociente $(\mathbb{Z}/191\mathbb{Z})[i]$ es un cuerpo finito de orden $191^2$ con norma multiplicativa $N(x, y) = x^2 + y^2 \in \mathbb{Z}/191\mathbb{Z}$.
+
+\begin{proposition}[{Normalizaci\'on y \'ordenes en $(\mathbb{Z}/191\mathbb{Z})[i]$}]\label{prop:norm}
+En $(\mathbb{Z}/191\mathbb{Z})[i]$ se cumplen exactamente las identidades:
+\[
+(1+2i)^4 = 5^2 h_0,\qquad (1+4i)^4 = 17^2 h_1,\qquad (25+56i)^4 = 3761^2 h_2,
+\]
+con $h_0 = (15, 106)$, $h_1 = (179, 95)$ y $h_2 = (71, 58)$. Cada fase tiene norma unitaria $N(h_j) = 1$, y adem\'as $h_0$ tiene orden multiplicativo exactamente $16$, verificando
+\[
+h_0^4 = (0, 190) = -i,\qquad h_0^8 = (190, 0) = -1,\qquad h_0^{16} = (1, 0).
+\]
+\end{proposition}
+
+La igualdad $h_0^4 = -i$ explica la estructura singular de la clase $a \equiv 4 \pmod 8$. Para cualquier $z = (x, y) \in (\mathbb{Z}/191\mathbb{Z})[i]$, el producto por $-i$ cumple
+\[
+\operatorname{Im}\bigl((-i)\cdot (x, y)\bigr) = \operatorname{Im}(y, -x) = -x.
+\]
+Como $\operatorname{Re}(\bar{z}) = \operatorname{Re}(z)$, las proyecciones con signo $s_1(4)$ y $s_2(4)$ colapsan de cuatro valores potenciales a s\'olo dos, y los cuatro pares de \texttt{cop} colapsan a dos pares distintos:
+\begin{align*}
+s_1(4) &= \{\pm \operatorname{Re}(h_2)\} = \{71, 120\}, &
+s_2(4) &= \{\pm \operatorname{Re}(h_1)\} = \{12, 179\},\\
+\texttt{cop}(4) &= \bigl\{\{59, 132\},\; \{74, 117\}\bigr\} && \text{(cada par con multiplicidad }2\text{).}
+\end{align*}
+Adem\'as, al tener $h_0^8 = -1$ y $N(h_0) = 1$ (luego $h_0^{-1} = \overline{h_0}$), se deduce $h_0^{8-r} = -\overline{h_0^r}$. Como el conjunto \texttt{imag3} es invariante bajo conjugaci\'on y cambio global de signo, los ocho conjuntos $s_0(4, k)$ con exponente $a_k = (4 + 8 - k) \bmod 8$ obedecen la simetr\'ia de reflexi\'on
+\[
+s_0(4, 1) = s_0(4, 7),\qquad s_0(4, 2) = s_0(4, 6),\qquad s_0(4, 3) = s_0(4, 5),
+\]
+reduciendo las $8$ subclases a solo $5$ configuraciones independientes ($k \in \{0,1,2,3,4\}$).
+
+\section{Periodicidad infinita, refuerzo a 96 patrones y necesidad de hip\'otesis}
+
+\begin{proposition}[Extensi\'on a infinitos exponentes $a = 8q + 4$]\label{prop:inf}
+Para todo $q \in \mathbb{N}$ se cumple $h_0^{8q} = (-1)^q (1, 0)$, por lo que $h_0^{8q + 4} = (-1)^q h_0^4$. En consecuencia, $h_0^{8q+4}$ coincide con $h_0^4$ si $q$ es par y con $h_0^{12} = -h_0^4$ si $q$ es impar. Dado que ambos casos arrojan $\texttt{compat3761Exact}(a, k \bmod 8) = \texttt{false}$ para todo $k \in \mathrm{Fin}\,8$, se tiene $\texttt{compat3761Exact}(8q + 4, k) = \texttt{false}$ para todo $q, k \in \mathbb{N}$.
+\end{proposition}
+
+M\'as a\'un, en $a = 4$ el cierre no depende siquiera de la prohibici\'on $S_0 \notin \{d_-, d_+\}$ inducida por $5 \equiv 5 \pmod 8$: al evaluar las $4 \times 24 = 96$ permutaciones totales (\texttt{compat3761All96}), sobreviven igualmente $0$ clases para todo $k \in \mathrm{Fin}\,8$.
+
+Por contraste, dos testigos exactos confirman que ninguna de las hip\'otesis estructurales del filtro puede relajarse arbitrariamente:
+\begin{enumerate}
+\item \textbf{Necesidad de $s = 191$ frente a $s = 7$:} En $(\mathbb{Z}/7\mathbb{Z})[i]$, las fases de $(5, 17, 3761)$ son $((0,1), (0,6), (1,0))$. Mientras $10133 \equiv 5 \pmod 8$ prohib\'ia ubicar $s_2$ en $\{d_-, d_+\}$ y cerraba ya m\'odulo $7$, la congruencia $3761 \equiv 1 \pmod 8$ habilita esa posici\'on y produce en $a = 4, k = 0$ el sobreviviente exacto
+\[
+(x, y, y - x, y + x) = (1, 0, 6, 1) \pmod 7,\qquad
+1 \in s_0,\; 0 \in s_1,\; 6 \in v_c,\; 1 \in s_2.
+\]
+\item \textbf{Necesidad del acoplamiento simult\'aneo $(y - x, y + x)$ en $s = 191$:} Si en $a = 4, k = 0$ se exige \'unicamente la diferencia $y - x \in d_-$ omitiendo $y + x \in d_+$, aparece el falso candidato
+\[
+x = 59 \in s_0(4,0),\quad y = 71 \in s_1(4),\quad y - x = 12 \in s_2(4),\quad y + x = 130 \notin \{59, 132\} = v_c.
+\]
+\end{enumerate}
+
+\section{Verificaci\'on formal en Lean~4.36.0 + Mathlib}
+
+Los m\'odulos \texttt{Teorema440CierreC1Familia3761.lean} (extracto puro) y \texttt{Teorema440CierreC1Familia3761Verificado.lean} (motores estructurales y teorema maestro) se compilaron en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{lean -j 1}) con \texttt{EXIT\_CODE\_PURO = 0}, \texttt{EXIT\_CODE\_VERIFICADO = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y \texttt{LEAN\_ACTIVOS = 0}. Todas las declaraciones dependen \'unicamente de los axiomas est\'andar constructivos \texttt{[propext, Quot.sound]}.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.2cm}|p{5.6cm}|p{4.2cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico} & \textbf{Axiomas} \\
+\hline
+\texttt{c1\_3761\_4} & Teorema \#440: cierre $c=1$, $a=4$, $k \in \mathrm{Fin}\,8$ & \texttt{[propext, Quot.sound]} \\
+\texttt{normalizacion\_fases\_3761\_\allowbreak mod191\_440} & Fases $h_0, h_1, h_2$, $N=1$, $h_0^4=-i$, $h_0^8=-1$ & \texttt{[propext, Quot.sound]} \\
+\texttt{colapso\_rotacion\_clase4\_440} & Rotaci\'on $-i$, colapso $s_1, s_2, \texttt{cop}$, simetr\'ia $k \leftrightarrow 8-k$ & \texttt{[propext, Quot.sound]} \\
+\texttt{periodicidad\_infinita\_\allowbreak clase4\_440} & Extensi\'on $\forall q, k \in \mathbb{N}$ a $a = 8q + 4$ & \texttt{[propext, Quot.sound]} \\
+\texttt{cierre\_fuerte\_96\_patrones\_440} & Cierre ampliado a $96$ permutaciones en $a=4$ & \texttt{[propext, Quot.sound]} \\
+\texttt{necesidad\_hipotesis\_440} & Testigo mod $7$ y falso candidato mod $191$ & \texttt{[propext, Quot.sound]} \\
+\texttt{teorema\_maestro\_440\_\allowbreak cierre\_c1\_3761\_clase4} & S\'intesis maestra del Logro \#29 & \texttt{[propext, Quot.sound]} \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain} R.~Cain, \emph{Magic squares of squares}, documento de s\'intesis y tabulaci\'on diof\'antica.
+\bibitem{romeyamagishi} N.~Rome y S.~Yamagishi, \emph{On the magic square of squares problem}, prepublicaci\'on aritm\'etica sobre puntos racionales en intersecciones de cu\'adricas.
+\bibitem{auelsinger} A.~Auel y A.~Singer, \emph{Geometry of magic squares of squares}, an\'alisis geom\'etrico-aritm\'etico de configuraciones $3 \times 3$.
+\bibitem{milo_fuente} G.~A.~Rojas Avil\'es (MILO), \texttt{FORMAL\_N3/\allowbreak Codigo05\_Familias\_3761\_\allowbreak 7853\_10133\_Bloque2\_C1.lean}, l\'ineas 1--149 (Teorema \#440, l\'inea 107).
+\bibitem{dem_completa} G.~A.~Rojas Avil\'es (MILO), \emph{Demostraci\'on Completa del Teorema \#440 (\texttt{c1\_3761\_4})}, documento adjunto en este paquete.
+\end{thebibliography}
+
+\end{document}
